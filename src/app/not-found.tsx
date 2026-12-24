@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <section className="page-hero" style={{minHeight:"55vh",display:"grid",alignItems:"center"}}><div className="container"><span className="eyebrow">404 / looks like a loose thread</span><h1>This page<br/>isn’t here.</h1><p>It may have moved, or it may never have existed. Let’s get you back to the good stuff.</p><Link className="button button-dark" href="/products" style={{marginTop:24}}>Explore products ↗</Link></div></section>}

@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String
+  image       String
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id                  String   @id @default(cuid())
+  name                String
+  slug                String   @unique
+  sku                 String   @unique
+  shortDescription    String
+  description         String
+  image               String
+  gallery             String   @default("[]")
+  materials           String   @default("[]")
+  sizes               String   @default("[]")
+  colors              String   @default("[]")
+  shapes              String   @default("[]")
+  backingOptions      String   @default("[]")
+  customizationOptions String @default("[]")
+  specifications      String   @default("[]")
+  faqs                String   @default("[]")
+  minimumOrder        Int      @default(50)
+  productionDays      Int      @default(14)
+  featured             Boolean  @default(false)
+  popular              Boolean  @default(false)
+  published            Boolean  @default(true)
+  demoContent          Boolean  @default(true)
+  seoTitle             String
+  seoDescription       String
+  altText              String
+  categoryId           String
+  category             Category @relation(fields: [categoryId], references: [id])
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([categoryId, published])
+  @@index([featured, popular])
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  name           String
+  email          String
+  company        String?
+  phone          String?
+  productName    String
+  quantity       String?
+  details        String
+  attachmentPath String?
+  status         String   @default("NEW")
+  internalNotes  String   @default("")
+  source         String   @default("website")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BrandSetting {
+  id          String   @id @default("default")
+  brandName   String   @default("StitchCraft")
+  tagline     String   @default("Made for the mark you make.")
+  primary     String   @default("#123b36")
+  accent      String   @default("#3e8e7e")
+  email       String   @default("")
+  phone       String   @default("")
+  address     String   @default("")
+  announcement String  @default("Thoughtfully made custom goods for teams, brands and communities.")
+  instagram   String   @default("")
+  linkedin    String   @default("")
+  updatedAt   DateTime @updatedAt
+}

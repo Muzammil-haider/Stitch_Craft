@@ -1,0 +1,91 @@
+.hero,
+.page-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.page-hero {
+  overflow: hidden;
+}
+
+.page-hero > .container,
+.hero-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-particle-field {
+  position: absolute;
+  z-index: 1;
+  inset: 7% max(4vw, calc((100vw - 1320px) / 2)) 7% auto;
+  width: min(38vw, 470px);
+  pointer-events: none;
+}
+
+.hero-particle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: .72;
+  animation: hero-particle-dance var(--duration) ease-in-out var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+.page-hero .container > .eyebrow,
+.page-hero .container > h1,
+.page-hero .container > p,
+.hero-copy > * {
+  animation: hero-copy-arrive .72s cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.page-hero .container > h1,
+.hero-copy > h1 { animation-delay: 90ms; }
+.page-hero .container > p,
+.hero-copy > p { animation-delay: 170ms; }
+.hero-copy > .hero-actions { animation-delay: 250ms; }
+.hero-copy > .hero-note { animation-delay: 330ms; }
+
+.hero-piece {
+  animation: hero-image-hover 7s ease-in-out infinite;
+}
+
+@keyframes hero-copy-arrive {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-particle-dance {
+  0%, 100% { opacity: .22; transform: translate3d(0, 0, 0) scale(.62); }
+  24% { opacity: .88; transform: translate3d(var(--drift-x), var(--drift-y), 0) scale(1); }
+  52% { opacity: .6; transform: translate3d(var(--drift-x-reverse), var(--drift-y-half), 0) scale(.78); }
+  76% { opacity: .96; transform: translate3d(var(--drift-x-half), var(--drift-y-reverse), 0) scale(1.12); }
+}
+
+@keyframes hero-image-hover {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+@media (max-width: 760px) {
+  .hero-particle-field {
+    top: 12%;
+    right: -15%;
+    width: 62%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero .container > .eyebrow,
+  .page-hero .container > h1,
+  .page-hero .container > p,
+  .hero-copy > *,
+  .hero-piece {
+    animation: none;
+    translate: none;
+    opacity: 1;
+  }
+}

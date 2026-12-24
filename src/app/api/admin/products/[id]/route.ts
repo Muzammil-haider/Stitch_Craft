@@ -1,0 +1,7 @@
+import { NextRequest } from "next/server";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { getAdmin } from "@/lib/auth";
+const schema=z.object({name:z.string().min(2).max(180),categoryId:z.string().min(1),shortDescription:z.string().min(5).max(300),description:z.string().min(10).max(5000),image:z.string().startsWith("/"),published:z.boolean()});
+export async function PATCH(request:NextRequest,context:{params:Promise<{id:string}>}){if(!(await getAdmin()))return Response.json({error:"Unauthorized"},{status:401});const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return Response.json({error:"Check the product fields."},{status:400});const {id}=await context.params;const slug=parsed.data.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");try{return Response.json(await db.product.update({where:{id},data:{...parsed.data,slug,seoTitle:`${parsed.data.name} | StitchCraft`,seoDescription:parsed.data.shortDescription,altText:parsed.data.name}}))}catch{return Response.json({error:"Could not update this product. Check for a duplicate product name."},{status:409})}}
+export async function DELETE(_request:NextRequest,context:{params:Promise<{id:string}>}){if(!(await getAdmin()))return Response.json({error:"Unauthorized"},{status:401});const {id}=await context.params;await db.product.delete({where:{id}}).catch(()=>null);return Response.json({ok:true})}

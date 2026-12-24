@@ -1,69 +1,24 @@
 import Image from "next/image";
+import Link from "next/link";
+import { getCategories, getProducts } from "@/lib/site-data";
+import { ProductCard } from "@/components/product-card";
+import { QuoteDialog } from "@/components/quote-dialog";
+export const dynamic="force-dynamic";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+const processSteps = [["01", "Start with a conversation", "Tell us what you’re making and who it’s for."], ["02", "Shape the details", "We’ll work through materials, finish and artwork."], ["03", "Review your proof", "See a production-ready direction before we begin."], ["04", "Made with care", "Your approved design moves into production."]];
+const industries = [["01", "Workwear & teams", "Uniform details that bring a team together."], ["02", "Music & culture", "Merchandise with a point of view."], ["03", "Outdoor & lifestyle", "Built for clubs, trips and shared pursuits."], ["04", "Retail & brands", "Custom pieces for thoughtful collections."], ["05", "Events & communities", "A keepsake from being there."], ["06", "Sports & schools", "Pride that travels beyond game day."]];
+
+export default async function Home() {
+  const [categories, products] = await Promise.all([getCategories(), getProducts({ featured: true, take: 6 })]);
+  return <>
+    <section className="hero"><div className="hero-grid"><div className="hero-copy"><span className="eyebrow">Independent custom manufacturing</span><h1>Made to<br/>mean <em>more.</em></h1><p>Custom patches, apparel and headwear for the people and ideas you want to put into the world.</p><div className="hero-actions"><QuoteDialog/><Link className="text-cta" href="/products">Explore the collection ↗</Link></div><span className="hero-note">Your idea, considered from first thread to final finish.</span></div><div className="hero-art"><div className="hero-piece"><Image src="/images/stock/embroidery-detail.jpg" alt="A maker guiding fabric through an embroidery machine" fill priority sizes="(max-width: 760px) 65vw, 40vw"/></div><div className="hero-stamp"><span>THOUGHTFULLY<br/>MADE</span><strong>Since day one</strong><span>GOOD THINGS TAKE CARE</span></div><span className="hero-caption">Thread · form · finish</span></div></div></section>
+    <section className="section container" data-reveal><div className="section-head"><div><span className="eyebrow">Ways to make your mark</span><h2>Start with<br/>something good.</h2></div><p>From a single stitched detail to a full custom collection, find a place to begin.</p></div><div className="category-grid">{categories.slice(0, 9).map((category, index) => <Link className="category-card" data-reveal key={category.id} href={`/categories/${category.slug}`}><Image src={category.image} alt="" fill sizes="(max-width: 760px) 45vw, 25vw"/><div className="category-card-meta"><span>{String(index + 1).padStart(2, "0")} / explore</span><h3>{category.name}</h3></div><span className="category-card-arrow">↗</span></Link>)}</div><div style={{ marginTop: 18 }}><Link href="/products" className="text-cta">See all product directions ↗</Link></div></section>
+    <section className="section" data-reveal style={{ background: "#e4eeea" }}><div className="container"><div className="section-head"><div><span className="eyebrow">A few places to begin</span><h2>Good work,<br/>made personal.</h2></div><Link className="text-cta" href="/products">Browse everything ↗</Link></div><div className="product-grid">{products.slice(0, 6).map((product) => <ProductCard product={product} key={product.id}/>)}</div></div></section>
+    <section className="story-band" data-reveal><div className="story-grid"><div className="story-image"><Image src="/images/stock/sewing-team.jpg" alt="Two makers working together on a garment" fill sizes="50vw"/></div><div className="story-copy"><span className="eyebrow">A little more intention</span><h2>Every detail<br/>has a reason.</h2><p>We believe the things you make for your people should feel like they belong to them. That starts with listening, carrying the details through and making choices with care.</p><Link className="text-cta" href="/about">A bit about us ↗</Link></div></div></section>
+    <section className="section container" data-reveal><div className="section-head"><div><span className="eyebrow">A clear path from idea to made</span><h2>Thought through,<br/>at every step.</h2></div><Link className="text-cta" href="/our-process">See how we work ↗</Link></div><div className="numbered-list">{processSteps.map(([number, title, text]) => <div className="numbered-item" key={number}><span>{number} /</span><h3>{title}</h3><p>{text}</p></div>)}</div></section>
+    <section className="section" data-reveal style={{ background: "#e4eeea" }}><div className="container"><div className="section-head"><div><span className="eyebrow">Made for all kinds of people</span><h2>Who it’s for.</h2></div><p>Each project starts in a different place. We’ll meet yours there.</p></div><div className="industries-grid">{industries.map(([number, title, text]) => <Link className="industry-tile" key={number} href={`/industries/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}><span>{number} /</span><h3>{title}</h3><p>{text}</p></Link>)}</div></div></section>
+    <section className="quote-banner"><div className="container quote-banner-inner"><div><span className="eyebrow">Have a project in mind?</span><h2>Let’s give it<br/>a good beginning.</h2><p>Tell us what you’re thinking. We’ll take it from there, together.</p></div><QuoteDialog/></div></section>
+    <section className="section container" data-reveal><div className="section-head"><div><span className="eyebrow">A few good questions</span><h2>Good to know.</h2></div><Link className="text-cta" href="/faq">All questions answered ↗</Link></div><div className="faq-list" style={{ padding: "0 0 10px", margin: 0, maxWidth: "100%" }}><details><summary>Can you help if I only have an idea?</summary><p>Absolutely. Share what you have and we can discuss artwork, materials and a practical direction together.</p></details><details><summary>What’s the usual minimum order?</summary><p>It depends on the product and how it is made. Most custom goods begin around 50 pieces; digitizing can begin with one design.</p></details><details><summary>Can I see a proof before production?</summary><p>Yes. We review an artwork proof with you before approved work moves into production.</p></details></div></section>
+  </>;
 }
+
